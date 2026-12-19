@@ -1,16 +1,54 @@
-# React + Vite
+# Student Flow
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Student Flow is a React/Vite frontend with a small FastAPI and PostgreSQL backend.
 
-Currently, two official plugins are available:
+## Run the full app with Docker
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The Compose file uses the locally cached `postgres:16-alpine` image.
 
-## React Compiler
+```sh
+docker compose up --build
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open the app at <http://localhost:8081>. The API is available at
+<http://localhost:8000/api>, with interactive documentation at
+<http://localhost:8000/docs>.
 
-## Expanding the Oxlint configuration
+The database is persisted in the `postgres_data` volume. The backend creates its
+SQLAlchemy tables and inserts starter courses, tasks, and a profile on first
+startup. Removing the volume with `docker compose down -v` permanently deletes
+that local database.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The default credentials in `docker-compose.yml` are for local development only.
+For local deployment, set your own values in `.env` (see `.env.example`) and keep
+the PostgreSQL password and `DATABASE_URL` in sync.
+
+## Run the frontend separately
+
+Start the database and backend with `docker compose up --build db backend`, then
+run the Vite frontend with:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Vite proxies `/api` to the backend at `http://localhost:8000`.
+
+## Backend
+
+The backend lives in `backend/`. It uses FastAPI, Pydantic request/response
+schemas, SQLAlchemy ORM models, and PostgreSQL. Tables are created from the ORM
+models at startup; a migration tool such as Alembic can be added when schema
+changes need to be applied safely to existing databases.
+
+The frontend lives in `frontend/`. The database schema and initial seed data are
+owned by the backend ORM, so there is no separate `db/` source directory.
+
+Available routes:
+
+- `GET`, `POST` `/api/courses`; `GET`, `PUT`, `DELETE` `/api/courses/{id}`
+- `GET`, `POST` `/api/tasks`; `GET`, `PUT`, `PATCH`, `DELETE` `/api/tasks/{id}`
+- `GET`, `PUT` `/api/profile`
+- `GET` `/api/health`
