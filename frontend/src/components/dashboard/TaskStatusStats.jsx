@@ -6,7 +6,7 @@ export default function TaskStatusStats({ tasks }) {
       <h3>Tasks by Status</h3>
       {STATUSES.map((status) => {
         const count = tasks.filter((t) => t.status === status).length;
-        const percent = tasks.length ? Math.round((count / tasks.length) * 100) : 0;
+        const percent = tasks.length ? ((count / tasks.length) * 100).toFixed(1) : 0;
         return (
           <div className="status-row" key={status}>
             <div className="status-row-head">
